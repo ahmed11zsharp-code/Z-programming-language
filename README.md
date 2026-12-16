@@ -53,19 +53,3 @@ Explore the complete architectural specifications for each component of the Zsha
 | **[`zstudio.md`](zstudio.md)** | **Official IDE (`ZStudio`)** | Cross-platform Windows `.exe` and Android/iOS PWA architecture, Crimson Obsidian theme, and interactive lifetime lenses. |
 | **[`ROADMAP.md`](ROADMAP.md)** | **Engineering Roadmap** | Phased development milestones from compiler bootstrap (`v0.1`) to ZStudio desktop/mobile releases (`v1.0`). |
 
----
-
-## Repository Layout
-
-When organizing your Zsharp documentation repository, place this `README.md` at the root alongside the specification files:
-
-```text
-zsharp-docs/
-├── README.md          # Ecosystem overview and navigation hub (this file)
-├── ROADMAP.md         # Phased engineering milestones (v0.1 to v1.0)
-├── syntax.md          # Zsharp (.zs) language grammar and borrow semantics
-├── compiler.md        # zsc native CPU compiler and diagnostic pipeline
-├── errors.md          # Plain-English borrow-checker error catalog (ZS001–ZS006)
-├── stdlib.md          # Core std modules, collections, and concurrency APIs
-├── zsharpPM.md        # zpm CLI, dependency resolution, and zsharpPM.toml
-└── zstudio.md         # ZStudio IDE (Windows Electron .exe + Mobile PWA)
