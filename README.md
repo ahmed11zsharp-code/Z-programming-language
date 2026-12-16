@@ -24,7 +24,7 @@ Zsharp is an experimental, statically typed, object-oriented programming languag
 ### 1. Clone the Repository
 ```bash
 git clone https://github.com
-cd Z-programming-language-
+cd Z-programming-language
 ```
 
 ### 2. Run Your First `.zs` Program
