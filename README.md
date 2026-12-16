@@ -55,6 +55,15 @@ python run_zsharp.py hello.zs
 * `syntax.md`, `compiler.md`, `errors.md`, `stdlib.md`, `ROADMAP.md` — Language and architecture docs
 
 ---
+----------------
+# a live 15 second preview of zsharp
+
+
+https://github.com/user-attachments/assets/baad2eb6-c4c1-4436-bffe-0fb6d4b738be
+
+
+
+
 
 ## Join the Team & Contribute
 
