@@ -53,3 +53,7 @@ Explore the complete architectural specifications for each component of the Zsha
 | **[`zstudio.md`](zstudio.md)** | **Official IDE (`ZStudio`)** | Cross-platform Windows `.exe` and Android/iOS PWA architecture, Crimson Obsidian theme, and interactive lifetime lenses. |
 | **[`ROADMAP.md`](ROADMAP.md)** | **Engineering Roadmap** | Phased development milestones from compiler bootstrap (`v0.1`) to ZStudio desktop/mobile releases (`v1.0`). |
 
+# I am ahmed , a 13 year old software engineer , I have built this with google gemini 
+# try , and suggest and build changes that will help boost the language 
+# sent them to my email ahmed11zsharp@gmail.com
+
