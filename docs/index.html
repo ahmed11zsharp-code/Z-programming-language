@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>welcome to zsharp</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="manifest" href="site.webmanifest">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        zs: {
+                            bg: '#0c0406',
+                            surface: '#17080c',
+                            surface2: '#1f0b10',
+                            border: '#3d141e',
+                            accent: '#d91e36',
+                            crimson: '#990F1E',
+                            dark: '#8c0d1e',
+                            text: '#fff1f2',
+                            muted: '#fca5a5',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --bg: #0c0406;
+            --surface: #17080c;
+            --border: #3d141e;
+            --accent: #d91e36;
+            --crimson: #990F1E;
+            --text: #fff1f2;
+        }
+        * { box-sizing: border-box; }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        /* Subtle dark crimson grid background */
+        .bg-grid {
+            background-image:
+                linear-gradient(to right, rgba(153, 15, 30, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(153, 15, 30, 0.08) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0c0406; }
+        ::-webkit-scrollbar-thumb { background: #3d141e; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #990F1E; }
+        .code-editor {
+            font-family: 'JetBrains Mono', monospace;
+            tab-size: 4;
+            line-height: 1.6;
+        }
+        .nav-link.active {
+            color: #fff1f2;
+            background: rgba(217, 30, 54, 0.16);
+            border-color: rgba(217, 30, 54, 0.45);
+        }
+        .page-view { display: none; }
+        .page-view.active { display: block; animation: fadeIn 0.2s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .glow-crimson {
+            box-shadow: 0 0 40px -10px rgba(217, 30, 54, 0.35);
+        }
+        .toast {
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+    </style>
+</head>
+<body class="bg-grid min-h-screen flex flex-col">
+
+    <!-- Persistent Navigation Bar -->
+    <header class="sticky top-0 z-50 border-b border-zs-border bg-zs-bg/90 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Brand -->
+            <button onclick="navigate('home')" class="flex items-center gap-3 group focus:outline-none">
+                <!-- Inline Zsharp Hexagon SVG -->
+                <svg viewBox="0 0 100 100" class="w-9 h-9 shrink-0 transition-transform group-hover:scale-105" aria-label="Zsharp Logo">
+                    <polygon points="50,4 92,27 92,73 50,96 8,73 8,27" fill="#990F1E" stroke="#fff1f2" stroke-width="3"/>
+                    <polygon points="50,12 84,31 84,69 50,88 16,69 16,31" fill="none" stroke="rgba(255,241,242,0.75)" stroke-width="2.5"/>
+                    <text x="50" y="61" text-anchor="middle" fill="#fff1f2" font-family="Inter, sans-serif" font-weight="800" font-size="38" letter-spacing="-1">Z#</text>
+                </svg>
+                <div class="text-left leading-tight">
+                    <div class="font-bold text-base tracking-tight text-zs-text">Zsharp <span class="text-zs-accent font-mono text-xs font-semibold">v0.3.0</span></div>
+                    <div class="text-[11px] text-rose-300/70 font-mono">.zs &amp; .zml ecosystem</div>
+                </div>
+            </button>
+
+            <!-- Desktop Nav -->
+            <nav class="hidden md:flex items-center gap-1.5">
+                <button data-page="home" onclick="navigate('home')" class="nav-link active px-3.5 py-2 rounded-lg text-sm font-medium text-rose-200/80 border border-transparent hover:text-white hover:bg-zs-surface transition">Home</button>
+                <button data-page="playground" onclick="navigate('playground')" class="nav-link px-3.5 py-2 rounded-lg text-sm font-medium text-rose-200/80 border border-transparent hover:text-white hover:bg-zs-surface transition">Live Playground</button>
+                <button data-page="docs" onclick="navigate('docs')" class="nav-link px-3.5 py-2 rounded-lg text-sm font-medium text-rose-200/80 border border-transparent hover:text-white hover:bg-zs-surface transition">Language Docs</button>
+                <button data-page="architecture" onclick="navigate('architecture')" class="nav-link px-3.5 py-2 rounded-lg text-sm font-medium text-rose-200/80 border border-transparent hover:text-white hover:bg-zs-surface transition">Architecture</button>
+            </nav>
+
+            <!-- Right CTA & Mobile Menu Toggle -->
+            <div class="flex items-center gap-2">
+                <a href="https://github.com/ahmed11zsharp-code/Z-programming-language" target="_blank" rel="noopener noreferrer"
+                   class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium bg-zs-surface border border-zs-border hover:border-zs-accent text-zs-text transition">
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-1.93c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.68 1.24 3.33.95.1-.74.4-1.24.73-1.53-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18.92-.26 1.9-.38 2.88-.39.98.01 1.96.13 2.88.39 2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.73.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13v3.16c0 .31.21.67.8.55C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5z"/></svg>
+                    GitHub
+                </a>
+                <button onclick="navigate('playground')" class="px-3.5 py-2 rounded-lg text-sm font-semibold bg-zs-accent hover:bg-rose-600 text-white shadow-lg shadow-rose-950/50 transition">
+                    Try Live
+                </button>
+                <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg bg-zs-surface border border-zs-border text-zs-text" aria-label="Menu">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+            </div>
+        </div>
+        <!-- Mobile Nav Drawer -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-zs-border bg-zs-surface px-4 py-3 space-y-1">
+            <button data-page="home" onclick="navigate('home'); toggleMobileMenu()" class="nav-link active block w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium border border-transparent">Home</button>
+            <button data-page="playground" onclick="navigate('playground'); toggleMobileMenu()" class="nav-link block w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium border border-transparent">Live Playground</button>
+            <button data-page="docs" onclick="navigate('docs'); toggleMobileMenu()" class="nav-link block w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium border border-transparent">Language Docs</button>
+            <button data-page="architecture" onclick="navigate('architecture'); toggleMobileMenu()" class="nav-link block w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium border border-transparent">Architecture</button>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 w-full">
+
+        <!-- ======================================================= -->
+        <!-- PAGE 1: HOME (docs/index.html)                          -->
+        <!-- ======================================================= -->
+        <section id="page-home" class="page-view active">
+            <!-- Hero -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-16 md:pt-20 md:pb-24">
+                <div class="grid lg:grid-cols-12 gap-10 items-center">
+                    <div class="lg:col-span-7 space-y-6">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zs-surface border border-zs-border text-xs font-mono text-rose-200">
+                            <span class="w-2 h-2 rounded-full bg-zs-accent animate-pulse"></span>
+                            Release v0.3.0 &bull; Pure-JS Playground Live
+                        </div>
+                        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08] text-zs-text">
+                            Object-oriented power with a <span class="text-transparent bg-clip-text bg-gradient-to-r from-rose-400 to-red-600">plain-English borrow checker</span>—plus ZML
+                        </h1>
+                        <p class="text-base sm:text-lg text-rose-100/75 max-w-2xl leading-relaxed">
+                            Zsharp (<code class="font-mono text-rose-300 bg-zs-surface px-1.5 py-0.5 rounded border border-zs-border">.zs</code>) pairs familiar class-based syntax with deterministic drops and human-readable ownership errors (<code class="font-mono text-rose-300">What / Why / Fix</code>). Paired with <code class="font-mono text-rose-300 bg-zs-surface px-1.5 py-0.5 rounded border border-zs-border">.zml</code> for clean config and markup.
+                        </p>
+                        <div class="flex flex-wrap gap-3 pt-2">
+                            <button onclick="navigate('playground')" class="px-6 py-3 rounded-xl bg-zs-accent hover:bg-rose-600 text-white font-semibold text-sm sm:text-base shadow-lg shadow-rose-950/60 transition flex items-center gap-2">
+                                <span>▶</span> Try the Live Playground
+                            </button>
+                            <a href="https://github.com/ahmed11zsharp-code/Z-programming-language/releases" target="_blank" rel="noopener noreferrer"
+                               class="px-6 py-3 rounded-xl bg-zs-surface hover:bg-zs-surface2 border border-zs-border hover:border-zs-accent text-zs-text font-semibold text-sm sm:text-base transition flex items-center gap-2">
+                                Download VS Code Extension (v0.3.0)
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Hero Emblem & Mini Preview -->
+                    <div class="lg:col-span-5 flex flex-col items-center gap-5">
+                        <div class="w-full max-w-md rounded-2xl bg-zs-surface border border-zs-border p-5 glow-crimson">
+                            <div class="flex items-center justify-between mb-4 pb-3 border-b border-zs-border">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-3 h-3 rounded-full bg-red-500/80"></span>
+                                    <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
+                                    <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+                                    <span class="ml-2 text-xs font-mono text-rose-200/70">main.zs</span>
+                                </div>
+                                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-zs-crimson/30 text-rose-200 border border-zs-border">ZS001 demo</span>
+                            </div>
+                            <pre class="font-mono text-xs sm:text-sm leading-relaxed overflow-x-auto text-rose-100"><code><span class="text-rose-400 font-semibold">class</span> <span class="text-white">Packet</span> {
+    <span class="text-rose-400">let</span> data;
+    <span class="text-rose-400 font-semibold">fn</span> init(d) { self.data = d; }
+}
+
+<span class="text-rose-400 font-semibold">class</span> <span class="text-white">main</span> {
+    <span class="text-rose-400 font-semibold">fn</span> init() {
+        <span class="text-rose-400">let</span> p1 = <span class="text-rose-400">new</span> Packet(<span class="text-emerald-300">"secret"</span>);
+        <span class="text-rose-400">let</span> p2 = p1; <span class="text-rose-300/50">// ownership moved!</span>
+        <span class="text-amber-300">print</span>(p1.data);
+    }
+}</code></pre>
+                            <div class="mt-4 p-3 rounded-xl bg-[#2a0a10] border border-red-500/40 text-xs font-mono">
+                                <div class="text-red-400 font-bold">error[ZS001]: Use after move</div>
+                                <div class="text-rose-100/80 mt-1"><span class="text-red-300">What:</span> 'p1' was moved to 'p2'.</div>
+                                <div class="text-rose-100/80"><span class="text-emerald-300">Fix:</span> Use 'p2.data' or borrow '&amp;p1'.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Two-Language Ecosystem Cards -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-zs-border">
+                <div class="text-center max-w-2xl mx-auto mb-10">
+                    <h2 class="text-2xl sm:text-3xl font-bold text-zs-text">Two-Language Ecosystem</h2>
+                    <p class="text-sm sm:text-base text-rose-100/70 mt-2">Designed together by Ahmed (<code class="font-mono text-rose-300">ahmed11zsharp-code</code>) for systems clarity and clean structured data.</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- Zsharp Card -->
+                    <div class="rounded-2xl bg-zs-surface border border-zs-border p-6 sm:p-8 hover:border-zs-accent/70 transition flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center gap-4 mb-5">
+                                <svg viewBox="0 0 100 100" class="w-12 h-12 shrink-0" aria-label="Zsharp Logo">
+                                    <polygon points="50,4 92,27 92,73 50,96 8,73 8,27" fill="#990F1E" stroke="#fff1f2" stroke-width="3"/>
+                                    <polygon points="50,12 84,31 84,69 50,88 16,69 16,31" fill="none" stroke="rgba(255,241,242,0.75)" stroke-width="2.5"/>
+                                    <text x="50" y="61" text-anchor="middle" fill="#fff1f2" font-family="Inter, sans-serif" font-weight="800" font-size="38" letter-spacing="-1">Z#</text>
+                                </svg>
+                                <div>
+                                    <h3 class="text-xl font-bold text-white">Zsharp (<code class="font-mono text-zs-accent">.zs</code>)</h3>
+                                    <p class="text-xs font-mono text-rose-200/70">Compiled OOP + Borrow Checker</p>
+                                </div>
+                            </div>
+                            <p class="text-sm text-rose-100/75 leading-relaxed mb-4">
+                                Write classes, structs, and interfaces with <code class="font-mono text-rose-300">let</code>/<code class="font-mono text-rose-300">var</code> mutability, <code class="font-mono text-rose-300">&amp;</code>/<code class="font-mono text-rose-300">&amp;mut</code> borrows, <code class="font-mono text-rose-300">match</code> expressions, and <code class="font-mono text-rose-300">"{expr}"</code> string interpolation.
+                            </p>
+                            <ul class="space-y-2 text-xs sm:text-sm text-rose-100/80 font-mono">
+                                <li>• 4-stage pipeline: HIR → MIR → Engine</li>
+                                <li>• Plain-English diagnostics (ZS001–ZS006)</li>
+                                <li>• Deterministic scope-based drops</li>
+                            </ul>
+                        </div>
+                        <button onclick="navigate('playground', 'zs_oop')" class="mt-6 w-full py-2.5 rounded-xl bg-zs-surface2 hover:bg-zs-crimson border border-zs-border hover:border-zs-accent text-sm font-semibold transition">
+                            Open Zsharp in Playground →
+                        </button>
+                    </div>
+
+                    <!-- ZML Card -->
+                    <div class="rounded-2xl bg-zs-surface border border-zs-border p-6 sm:p-8 hover:border-zs-accent/70 transition flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center gap-4 mb-5">
+                                <!-- Inline ZML Rounded Square Badge SVG -->
+                                <svg viewBox="0 0 100 100" class="w-12 h-12 shrink-0" aria-label="ZML Logo">
+                                    <rect x="6" y="6" width="88" height="88" rx="18" fill="#990F1E" stroke="#fff1f2" stroke-width="3.5"/>
+                                    <rect x="13" y="13" width="74" height="74" rx="12" fill="none" stroke="rgba(255,241,242,0.55)" stroke-width="2"/>
+                                    <text x="50" y="62" text-anchor="middle" fill="#fff1f2" font-family="JetBrains Mono, monospace" font-weight="700" font-size="38">{ }</text>
+                                </svg>
+                                <div>
+                                    <h3 class="text-xl font-bold text-white">Zsharp Markup Language (<code class="font-mono text-zs-accent">.zml</code>)</h3>
+                                    <p class="text-xs font-mono text-rose-200/70">Structured Config &amp; Data Format</p>
+                                </div>
+                            </div>
+                            <p class="text-sm text-rose-100/75 leading-relaxed mb-4">
+                                Human-friendly key-value blocks using <code class="font-mono text-rose-300">{ &lt;key = value&gt; }</code> syntax. Powers <code class="font-mono text-rose-300">zsharpPM.zml</code> package manifests, configs, and nested data structures with zero boilerplate.
+                            </p>
+                            <ul class="space-y-2 text-xs sm:text-sm text-rose-100/80 font-mono">
+                                <li>• Supports strings, numbers, booleans, arrays</li>
+                                <li>• Nested <code class="text-rose-300">{ &lt;...&gt; }</code> objects &amp; <code class="text-rose-300">//</code> comments</li>
+                                <li>• Native <code class="text-rose-300">zml.py</code> parser &amp; JSON export</li>
+                            </ul>
+                        </div>
+                        <button onclick="navigate('playground', 'zml_profile')" class="mt-6 w-full py-2.5 rounded-xl bg-zs-surface2 hover:bg-zs-crimson border border-zs-border hover:border-zs-accent text-sm font-semibold transition">
+                            Open ZML in Playground →
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Start & Community -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-7 rounded-2xl bg-zs-surface border border-zs-border p-6">
+                    <h3 class="text-lg font-bold text-white mb-4">Quick Start (CLI &amp; VS Code v0.3.0)</h3>
+                    <div class="space-y-3 font-mono text-xs sm:text-sm">
+                        <div class="p-3.5 rounded-xl bg-zs-bg border border-zs-border">
+                            <div class="text-rose-300/60 text-[11px] mb-1"># 1. Install the VS Code Extension</div>
+                            <code class="text-rose-100">code --install-extension zsharp-language-0.3.0.vsix</code>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-zs-bg border border-zs-border">
+                            <div class="text-rose-300/60 text-[11px] mb-1"># 2. Run a Zsharp program</div>
+                            <code class="text-rose-100">python zsharp.py run main.zs</code>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-zs-bg border border-zs-border">
+                            <div class="text-rose-300/60 text-[11px] mb-1"># 3. Validate a ZML file</div>
+                            <code class="text-rose-100">python zml.py parse profile.zml</code>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 rounded-2xl bg-gradient-to-br from-[#2a0a10] to-zs-surface border border-zs-border p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="text-xs font-mono uppercase tracking-wider text-zs-accent font-semibold mb-2">Open Source &amp; Community</div>
+                        <h3 class="text-xl font-bold text-white mb-2">Help Build Zsharp</h3>
+                        <p class="text-sm text-rose-100/75 leading-relaxed">
+                            Looking for a friendly way to contribute? Grab a <code class="font-mono text-rose-300">good first issue</code> (like <strong>Issue #3 for arrays</strong>) or share ideas in GitHub Discussions.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-3 mt-6">
+                        <a href="https://github.com/ahmed11zsharp-code/Z-programming-language/issues" target="_blank" rel="noopener noreferrer"
+                           class="flex-1 text-center px-4 py-2.5 rounded-xl bg-zs-accent hover:bg-rose-600 text-white text-sm font-semibold transition">
+                            Browse Issues
+                        </a>
+                        <a href="https://github.com/ahmed11zsharp-code/Z-programming-language/discussions" target="_blank" rel="noopener noreferrer"
+                           class="flex-1 text-center px-4 py-2.5 rounded-xl bg-zs-bg hover:bg-zs-surface2 border border-zs-border text-zs-text text-sm font-semibold transition">
+                            Discussions
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- PAGE 2: LIVE PLAYGROUND (docs/playground.html)          -->
+        <!-- ======================================================= -->
+        <section id="page-playground" class="page-view">
+            <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-4 flex flex-col min-h-[calc(100vh-4rem)]">
+                <!-- Toolbar -->
+                <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-t-2xl bg-zs-surface border border-zs-border">
+                    <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                        <!-- Mode Switcher -->
+                        <div class="inline-flex p-1 rounded-xl bg-zs-bg border border-zs-border">
+                            <button id="mode-zs" onclick="setPlaygroundMode('zs')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-zs-accent text-white transition">Zsharp .zs</button>
+                            <button id="mode-zml" onclick="setPlaygroundMode('zml')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-rose-200/70 hover:text-white transition">ZML .zml</button>
+                        </div>
+
+                        <!-- Preset Selector -->
+                        <select id="preset-select" onchange="loadPreset(this.value)" class="px-3 py-2 rounded-xl bg-zs-bg border border-zs-border text-xs sm:text-sm text-zs-text focus:outline-none focus:border-zs-accent">
+                            <optgroup label="Zsharp (.zs) Presets">
+                                <option value="zs_oop">OOP, Interfaces &amp; Loops</option>
+                                <option value="zs_borrow">Borrow Checker Error (ZS001)</option>
+                                <option value="zs_mut">Mutability Error (ZS005)</option>
+                            </optgroup>
+                            <optgroup label="ZML (.zml) Presets">
+                                <option value="zml_profile">Profile &amp; Nested Markup</option>
+                                <option value="zml_manifest">Project Manifest (zsharpPM.zml)</option>
+                            </optgroup>
+                        </select>
+                    </div>
+
+                    <!-- Controls -->
+                    <div class="flex items-center gap-2">
+                        <button onclick="runPlayground()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition" title="Ctrl+Enter">
+                            <span>▶</span> Run Code
+                            <span class="hidden sm:inline text-[10px] font-mono bg-emerald-800/70 px-1.5 py-0.5 rounded">Ctrl+↵</span>
+                        </button>
+                        <button onclick="resetPreset()" class="px-3 py-2 rounded-xl bg-zs-bg hover:bg-zs-surface2 border border-zs-border text-xs sm:text-sm font-medium text-rose-100 transition">
+                            Reset
+                        </button>
+                        <button onclick="copyOutput()" class="px-3 py-2 rounded-xl bg-zs-bg hover:bg-zs-surface2 border border-zs-border text-xs sm:text-sm font-medium text-rose-100 transition">
+                            Copy Output
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Split-Pane IDE -->
+                <div class="grid lg:grid-cols-2 flex-1 border-x border-b border-zs-border rounded-b-2xl overflow-hidden bg-zs-bg min-h-[540px]">
+                    <!-- Left: Editor -->
+                    <div class="flex flex-col border-b lg:border-b-0 lg:border-r border-zs-border">
+                        <div class="px-4 py-2 bg-[#120608] border-b border-zs-border flex items-center justify-between text-xs font-mono">
+                            <span id="editor-tab" class="text-rose-200 font-semibold">main.zs</span>
+                            <span class="text-rose-300/50">Pure-JS Engine • Zero External Runtimes</span>
+                        </div>
+                        <textarea id="code-editor" spellcheck="false"
+                            class="code-editor flex-1 w-full p-4 bg-[#0a0305] text-rose-50 text-xs sm:text-sm focus:outline-none resize-none min-h-[340px] lg:min-h-0"
+                            placeholder="Write Zsharp (.zs) or ZML (.zml) code here..."></textarea>
+                    </div>
+
+                    <!-- Right: Terminal Output -->
+                    <div class="flex flex-col bg-[#080203]">
+                        <div class="px-4 py-2 bg-[#120608] border-b border-zs-border flex items-center justify-between text-xs font-mono">
+                            <span class="text-rose-200 font-semibold">Compiler / Parser Terminal</span>
+                            <span id="output-badge" class="px-2 py-0.5 rounded bg-zs-surface border border-zs-border text-rose-300/80">Ready</span>
+                        </div>
+                        <pre id="terminal-output" class="code-editor flex-1 p-4 text-xs sm:text-sm overflow-auto whitespace-pre-wrap text-rose-100/90 min-h-[220px] lg:min-h-0">Press "▶ Run Code" or Ctrl+Enter to execute...</pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- PAGE 3: LANGUAGE DOCS (docs/docs.html)                  -->
+        <!-- ======================================================= -->
+        <section id="page-docs" class="page-view">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
+                <div class="border-b border-zs-border pb-6">
+                    <div class="text-xs font-mono text-zs-accent uppercase tracking-wider mb-2">Documentation</div>
+                    <h1 class="text-3xl sm:text-4xl font-extrabold text-white">Zsharp (.zs) &amp; ZML (.zml) Reference</h1>
+                    <p class="text-rose-100/75 mt-2">Core language syntax, plain-English borrow checker error codes, and the ZML specification.</p>
+                </div>
+
+                <!-- Syntax Overview -->
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="rounded-2xl bg-zs-surface border border-zs-border p-6 space-y-3">
+                        <h2 class="text-lg font-bold text-white">Classes, Structs &amp; Interfaces</h2>
+                        <pre class="p-3.5 rounded-xl bg-zs-bg border border-zs-border font-mono text-xs overflow-x-auto text-rose-100"><code>interface Greeter {
+    fn greet(&amp;self);
+}
+
+class Bot implements Greeter {
+    let name;
+    fn init(n) { self.name = n; }
+    fn greet(&amp;self) {
+        print("Hi, I am {self.name}");
+    }
+}</code></pre>
+                    </div>
+                    <div class="rounded-2xl bg-zs-surface border border-zs-border p-6 space-y-3">
+                        <h2 class="text-lg font-bold text-white">Control Flow &amp; Variables</h2>
+                        <pre class="p-3.5 rounded-xl bg-zs-bg border border-zs-border font-mono text-xs overflow-x-auto text-rose-100"><code>let max = 3;      // immutable
+var sum = 0;      // mutable
+
+for i in 1..=max {
+    sum += i;
+}
+
+match sum {
+    6 => print("Sum is 6!"),
+    _ => print("Other: {sum}")
+}</code></pre>
+                    </div>
+                </div>
+
+                <!-- Error Codes Table -->
+                <div class="rounded-2xl bg-zs-surface border border-zs-border overflow-hidden">
+                    <div class="px-6 py-4 border-b border-zs-border">
+                        <h2 class="text-xl font-bold text-white">Borrow-Checker Error Codes (ZS001–ZS006)</h2>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs sm:text-sm">
+                            <thead class="bg-zs-bg text-rose-200/80 font-mono">
+                                <tr>
+                                    <th class="px-6 py-3">Code</th>
+                                    <th class="px-6 py-3">Name</th>
+                                    <th class="px-6 py-3">Meaning &amp; Fix</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-zs-border text-rose-100/85">
+                                <tr><td class="px-6 py-3 font-mono text-red-400 font-bold">ZS001</td><td class="px-6 py-3 font-semibold">Use After Move</td><td class="px-6 py-3">Heap instance moved to another variable. Use the new owner or borrow with <code class="font-mono text-rose-300">&amp;</code>.</td></tr>
+                                <tr><td class="px-6 py-3 font-mono text-red-400 font-bold">ZS002</td><td class="px-6 py-3 font-semibold">Mutate While Borrowed</td><td class="px-6 py-3">Cannot mutate a variable while an active <code class="font-mono text-rose-300">&amp;</code> immutable borrow exists.</td></tr>
+                                <tr><td class="px-6 py-3 font-mono text-red-400 font-bold">ZS003</td><td class="px-6 py-3 font-semibold">Multiple &amp;mut Borrows</td><td class="px-6 py-3">Cannot hold two simultaneous <code class="font-mono text-rose-300">&amp;mut</code> borrows of the same binding.</td></tr>
+                                <tr><td class="px-6 py-3 font-mono text-red-400 font-bold">ZS004</td><td class="px-6 py-3 font-semibold">Dangling Reference</td><td class="px-6 py-3">Reference outlives the value it borrows. Return owned values instead.</td></tr>
+                                <tr><td class="px-6 py-3 font-mono text-red-400 font-bold">ZS005</td><td class="px-6 py-3 font-semibold">Mutate Immutable Binding</td><td class="px-6 py-3">Attempted to reassign a <code class="font-mono text-rose-300">let</code> variable. Change <code class="font-mono text-rose-300">let</code> to <code class="font-mono text-rose-300">var</code>.</td></tr>
+                                <tr><td class="px-6 py-3 font-mono text-red-400 font-bold">ZS006</td><td class="px-6 py-3 font-semibold">Unsafe Required</td><td class="px-6 py-3">Raw operation must be wrapped inside an <code class="font-mono text-rose-300">unsafe { ... }</code> block.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ZML Spec -->
+                <div class="rounded-2xl bg-zs-surface border border-zs-border p-6 space-y-4">
+                    <div class="flex items-center gap-3">
+                        <svg viewBox="0 0 100 100" class="w-8 h-8" aria-label="ZML Logo">
+                            <rect x="6" y="6" width="88" height="88" rx="18" fill="#990F1E" stroke="#fff1f2" stroke-width="3.5"/>
+                            <text x="50" y="62" text-anchor="middle" fill="#fff1f2" font-family="JetBrains Mono, monospace" font-weight="700" font-size="38">{ }</text>
+                        </svg>
+                        <h2 class="text-xl font-bold text-white">ZML (.zml) Specification</h2>
+                    </div>
+                    <p class="text-sm text-rose-100/75">Every ZML document wraps entries in curly braces <code class="font-mono text-rose-300">{ ... }</code> with angle-bracketed key-value pairs <code class="font-mono text-rose-300">&lt;key = value&gt;</code>. Supports strings, integers, floats, booleans, arrays <code class="font-mono text-rose-300">[...]</code>, nested objects, optional commas, and <code class="font-mono text-rose-300">//</code> comments.</p>
+                    <pre class="p-4 rounded-xl bg-zs-bg border border-zs-border font-mono text-xs sm:text-sm overflow-x-auto text-emerald-200"><code>{
+    // Profile example
+    &lt;name = "ahmed"&gt;
+    &lt;age = 13&gt;
+    &lt;active = true&gt;
+    &lt;skills = ["compilers", "zml"]&gt;
+    &lt;social = {
+        &lt;github = "ahmed11zsharp-code"&gt;
+    }&gt;
+}</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- PAGE 4: ARCHITECTURE (docs/architecture.html)           -->
+        <!-- ======================================================= -->
+        <section id="page-architecture" class="page-view">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
+                <div class="border-b border-zs-border pb-6">
+                    <div class="text-xs font-mono text-zs-accent uppercase tracking-wider mb-2">Internals</div>
+                    <h1 class="text-3xl sm:text-4xl font-extrabold text-white">4-Stage Compiler &amp; Tooling</h1>
+                    <p class="text-rose-100/75 mt-2">How Zsharp lowers <code class="font-mono text-rose-300">.zs</code> source code through HIR and MIR into deterministic execution.</p>
+                </div>
+
+                <!-- Pipeline Diagram -->
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="rounded-2xl bg-zs-surface border border-zs-border p-5 relative">
+                        <div class="text-xs font-mono text-zs-accent font-bold mb-1">STAGE 1</div>
+                        <h3 class="text-lg font-bold font-mono text-white">zsharp.py</h3>
+                        <p class="text-xs text-rose-100/75 mt-2 leading-relaxed">Lexing, parsing, CLI entrypoint, and AST construction for <code class="font-mono text-rose-300">class</code>, <code class="font-mono text-rose-300">struct</code>, <code class="font-mono text-rose-300">interface</code>, and expressions.</p>
+                    </div>
+                    <div class="rounded-2xl bg-zs-surface border border-zs-border p-5">
+                        <div class="text-xs font-mono text-zs-accent font-bold mb-1">STAGE 2</div>
+                        <h3 class="text-lg font-bold font-mono text-white">Z-HIR.py</h3>
+                        <p class="text-xs text-rose-100/75 mt-2 leading-relaxed">High-Level Intermediate Representation. Resolves symbols, scopes, mutability (<code class="font-mono text-rose-300">let</code> vs <code class="font-mono text-rose-300">var</code>), and desugars loops.</p>
+                    </div>
+                    <div class="rounded-2xl bg-zs-surface border border-zs-border p-5">
+                        <div class="text-xs font-mono text-zs-accent font-bold mb-1">STAGE 3</div>
+                        <h3 class="text-lg font-bold font-mono text-white">Z-MIR.py</h3>
+                        <p class="text-xs text-rose-100/75 mt-2 leading-relaxed">Mid-Level IR. Performs ownership tracking, borrow checking (<code class="font-mono text-rose-300">ZS001</code>–<code class="font-mono text-rose-300">ZS006</code>), and inserts deterministic drops.</p>
+                    </div>
+                    <div class="rounded-2xl bg-zs-surface border border-zs-border p-5">
+                        <div class="text-xs font-mono text-zs-accent font-bold mb-1">STAGE 4</div>
+                        <h3 class="text-lg font-bold font-mono text-white">Z-MIR_engine.py</h3>
+                        <p class="text-xs text-rose-100/75 mt-2 leading-relaxed">Executes lowered MIR instructions, manages heap objects, and emits debug drop traces on scope exit.</p>
+                    </div>
+                </div>
+
+                <!-- Companion Tooling -->
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="rounded-2xl bg-zs-surface border border-zs-border p-6">
+                        <h3 class="font-mono font-bold text-white text-lg">zml.py</h3>
+                        <p class="text-sm text-rose-100/75 mt-2">Dedicated tokenizer and parser for <code class="font-mono text-rose-300">.zml</code> markup files, validating <code class="font-mono text-rose-300">{ &lt;key = value&gt; }</code> blocks and nested objects.</p>
+                    </div>
+                    <div class="rounded-2xl bg-zs-surface border border-zs-border p-6">
+                        <h3 class="font-mono font-bold text-white text-lg">zpm.py</h3>
+                        <p class="text-sm text-rose-100/75 mt-2">The Zsharp Package Manager powered by <code class="font-mono text-rose-300">zsharpPM.zml</code> manifests for project metadata, dependencies, and build flags.</p>
+                    </div>
+                    <div class="rounded-2xl bg-zs-surface border border-zs-border p-6">
+                        <h3 class="font-mono font-bold text-white text-lg">VS Code v0.3.0</h3>
+                        <p class="text-sm text-rose-100/75 mt-2">Bundled <code class="font-mono text-rose-300">.vsix</code> extension providing syntax highlighting, file icons, and diagnostics for both <code class="font-mono text-rose-300">.zs</code> and <code class="font-mono text-rose-300">.zml</code>.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-zs-border bg-zs-bg py-6 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-rose-200/60">
+            <div>© 2026 Zsharp &amp; ZML &bull; Created by <span class="text-rose-200 font-medium">Ahmed (ahmed11zsharp-code)</span></div>
+            <div class="flex items-center gap-4">
+                <a href="https://github.com/ahmed11zsharp-code/Z-programming-language" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Repo</a>
+                <a href="https://github.com/ahmed11zsharp-code/Z-programming-language/releases" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Releases</a>
+                <a href="https://github.com/ahmed11zsharp-code/Z-programming-language/issues" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Issues</a>
+                <a href="https://github.com/ahmed11zsharp-code/Z-programming-language/discussions" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Discussions</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-zs-surface border border-zs-accent text-xs sm:text-sm text-white shadow-xl opacity-0 pointer-events-none translate-y-2">
+        Copied to clipboard!
+    </div>
+
+    <script>
+        /* =========================================================
+         * PRESETS FOR ZSHARP (.zs) AND ZML (.zml)
+         * ========================================================= */
+        const PRESETS = {
+            zs_oop: `// Zsharp — OOP, Interfaces & Loops
+interface Greeter {
+    fn greet(&self);
+}
+
+class Bot implements Greeter {
+    let name;
+    fn init(n) {
+        self.name = n;
+    }
+    fn greet(&self) {
+        print("Hello from {self.name}!");
+    }
+}
+
+class main {
+    fn init() {
+        let bot = new Bot("ZsharpBot");
+        bot.greet();
+
+        var total = 0;
+        for i in 1..=3 {
+            total += i;
+            print("Step {i} -> total = {total}");
+        }
+
+        match total {
+            6 => print("Match success: total is 6!"),
+            _ => print("Unexpected total: {total}")
+        }
+    }
+}`,
+            zs_borrow: `// Zsharp — Borrow Checker Error ZS001 (Use After Move)
+class Packet {
+    let data;
+    fn init(d) {
+        self.data = d;
+    }
+}
+
+class main {
+    fn init() {
+        let p1 = new Packet("secret");
+        let p2 = p1;
+        print(p1.data);
+    }
+}`,
+            zs_mut: `// Zsharp — Mutability Error ZS005
+class main {
+    fn init() {
+        let count = 5;
+        count += 1;
+        print("Count is {count}");
+    }
+}`,
+            zml_profile: `// ZML — Profile & Nested Markup
+{
+    <name = "ahmed">
+    <age = 13>
+    <creator = true>
+    <skills = ["compilers", "zml", "python"]>
+    <social = {
+        <github = "ahmed11zsharp-code">
+    }>
+}`,
+            zml_manifest: `// zsharpPM.zml — Project Manifest
+{
+    <package = "zsharp-core">
+    <version = "0.3.0">
+    <entry = "main.zs">
+    <strict_borrows = true>
+    <targets = ["hir", "mir", "engine"]>
+    <compiler = {
+        <debug_drops = true>
+        <opt_level = 2>
+    }>
+}`
+        };
+
+        let currentMode = 'zs';
+        let currentPreset = 'zs_oop';
+
+        /* =========================================================
+         * NAVIGATION & UI HELPERS
+         * ========================================================= */
+        function navigate(pageId, presetKey) {
+            document.querySelectorAll('.page-view').forEach(el => el.classList.remove('active'));
+            const target = document.getElementById('page-' + pageId);
+            if (target) target.classList.add('active');
+
+            document.querySelectorAll('.nav-link').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.page === pageId);
+            });
+
+            if (presetKey && PRESETS[presetKey]) {
+                const mode = presetKey.startsWith('zml_') ? 'zml' : 'zs';
+                setPlaygroundMode(mode, false);
+                document.getElementById('preset-select').value = presetKey;
+                loadPreset(presetKey);
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2000);
+        }
+
+        function setPlaygroundMode(mode, autoLoad = true) {
+            currentMode = mode;
+            const zsBtn = document.getElementById('mode-zs');
+            const zmlBtn = document.getElementById('mode-zml');
+            const tab = document.getElementById('editor-tab');
+            const presetSelect = document.getElementById('preset-select');
+
+            if (mode === 'zs') {
+                zsBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-zs-accent text-white transition';
+                zmlBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-rose-200/70 hover:text-white transition';
+                tab.textContent = 'main.zs';
+                if (autoLoad) {
+                    presetSelect.value = 'zs_oop';
+                    loadPreset('zs_oop');
+                }
+            } else {
+                zmlBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-zs-accent text-white transition';
+                zsBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-rose-200/70 hover:text-white transition';
+                tab.textContent = 'profile.zml';
+                if (autoLoad) {
+                    presetSelect.value = 'zml_profile';
+                    loadPreset('zml_profile');
+                }
+            }
+        }
+
+        function loadPreset(key) {
+            if (!PRESETS[key]) return;
+            currentPreset = key;
+            const isZml = key.startsWith('zml_');
+            if ((isZml && currentMode !== 'zml') || (!isZml && currentMode !== 'zs')) {
+                setPlaygroundMode(isZml ? 'zml' : 'zs', false);
+            }
+            document.getElementById('editor-tab').textContent = key === 'zml_manifest' ? 'zsharpPM.zml' : (isZml ? 'profile.zml' : 'main.zs');
+            document.getElementById('code-editor').value = PRESETS[key];
+            runPlayground();
+        }
+
+        function resetPreset() {
+            loadPreset(currentPreset);
+            showToast('Preset reset.');
+        }
+
+        function copyOutput() {
+            const text = document.getElementById('terminal-output').textContent;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('Output copied to clipboard!');
+            } catch (e) {
+                showToast('Could not copy output.');
+            }
+            document.body.removeChild(ta);
+        }
+
+        /* =========================================================
+         * PURE-JS ZML (.zml) PARSER
+         * ========================================================= */
+        function parseZML(input) {
+            // Strip // comments while keeping line numbers accurate
+            const lines = input.split('\n');
+            const stripped = lines.map(line => {
+                let inStr = false;
+                for (let i = 0; i < line.length; i++) {
+                    if (line[i] === '"' && line[i - 1] !== '\\') inStr = !inStr;
+                    if (!inStr && line[i] === '/' && line[i + 1] === '/') return line.slice(0, i);
+                }
+                return line;
+            }).join('\n');
+
+            let pos = 0;
+            let line = 1;
+
+            function skipWS() {
+                while (pos < stripped.length) {
+                    const ch = stripped[pos];
+                    if (ch === '\n') { line++; pos++; }
+                    else if (ch === ' ' || ch === '\t' || ch === '\r' || ch === ',') { pos++; }
+                    else break;
+                }
+            }
+
+            function fail(msg) {
+                throw new Error(`ZML Syntax Error (line ${line}): ${msg}`);
+            }
+
+            function parseString() {
+                pos++; // skip "
+                let out = '';
+                while (pos < stripped.length) {
+                    const ch = stripped[pos++];
+                    if (ch === '\n') fail('Unterminated string literal.');
+                    if (ch === '\\' && pos < stripped.length) {
+                        const nxt = stripped[pos++];
+                        out += nxt === 'n' ? '\n' : nxt === 't' ? '\t' : nxt;
+                    } else if (ch === '"') {
+                        return out;
+                    } else {
+                        out += ch;
+                    }
+                }
+                fail('Unterminated string literal.');
+            }
+
+            function parseArray() {
+                pos++; // skip [
+                const arr = [];
+                skipWS();
+                while (pos < stripped.length && stripped[pos] !== ']') {
+                    arr.push(parseValue());
+                    skipWS();
+                }
+                if (stripped[pos] !== ']') fail('Expected closing "]".');
+                pos++;
+                return arr;
+            }
+
+            function parseObject() {
+                if (stripped[pos] !== '{') fail('Expected opening "{".');
+                pos++;
+                const obj = {};
+                skipWS();
+                while (pos < stripped.length && stripped[pos] !== '}') {
+                    if (stripped[pos] !== '<') fail('Expected "<" to start a <key = value> entry.');
+                    pos++;
+                    skipWS();
+                    let key = '';
+                    while (pos < stripped.length && /[A-Za-z0-9_\-]/.test(stripped[pos])) {
+                        key += stripped[pos++];
+                    }
+                    if (!key) fail('Expected key name after "<".');
+                    skipWS();
+                    if (stripped[pos] !== '=') fail(`Expected "=" after key "${key}".`);
+                    pos++;
+                    skipWS();
+                    const val = parseValue();
+                    skipWS();
+                    if (stripped[pos] !== '>') fail(`Expected closing ">" after value for "${key}".`);
+                    pos++;
+                    obj[key] = val;
+                    skipWS();
+                }
+                if (stripped[pos] !== '}') fail('Expected closing "}".');
+                pos++;
+                return obj;
+            }
+
+            function parseValue() {
+                skipWS();
+                if (pos >= stripped.length) fail('Unexpected end of input.');
+                const ch = stripped[pos];
+                if (ch === '"') return parseString();
+                if (ch === '{') return parseObject();
+                if (ch === '[') return parseArray();
+                if (stripped.startsWith('true', pos)) { pos += 4; return true; }
+                if (stripped.startsWith('false', pos)) { pos += 5; return false; }
+                const numMatch = stripped.slice(pos).match(/^-?\d+(\.\d+)?/);
+                if (numMatch) {
+                    pos += numMatch[0].length;
+                    return Number(numMatch[0]);
+                }
+                fail(`Invalid value starting at "${stripped.slice(pos, pos + 12)}".`);
+            }
+
+            skipWS();
+            const result = parseObject();
+            skipWS();
+            if (pos < stripped.length) fail(`Unexpected trailing character "${stripped[pos]}".`);
+            return result;
+        }
+
+        /* =========================================================
+         * PURE-JS ZSHARP (.zs) INTERPRETER & BORROW CHECKER
+         * ========================================================= */
+        function runZsharp(source) {
+            const output = [];
+            const drops = [];
+            const classes = {};
+            const lines = source.split('\n');
+
+            // 1. Extract classes/structs/interfaces lightly
+            let cleaned = source.replace(/\/\/.*$/gm, '');
+            const classRegex = /(?:class|struct)\s+(\w+)(?:\s+implements\s+\w+)?\s*\{/g;
+            let m;
+            while ((m = classRegex.exec(cleaned)) !== null) {
+                const name = m[1];
+                const bodyStart = m.index + m[0].length;
+                let depth = 1, i = bodyStart;
+                while (i < cleaned.length && depth > 0) {
+                    if (cleaned[i] === '{') depth++;
+                    else if (cleaned[i] === '}') depth--;
+                    i++;
+                }
+                const body = cleaned.slice(bodyStart, i - 1);
+                classes[name] = { name, body, methods: {}, fields: [] };
+                const fnRegex = /fn\s+(\w+)\s*\(([^)]*)\)\s*\{/g;
+                let fm;
+                while ((fm = fnRegex.exec(body)) !== null) {
+                    const fnName = fm[1];
+                    const params = fm[2].split(',').map(s => s.trim().replace(/^&(mut\s+)?/, '')).filter(Boolean);
+                    const fStart = fm.index + fm[0].length;
+                    let fd = 1, j = fStart;
+                    while (j < body.length && fd > 0) {
+                        if (body[j] === '{') fd++;
+                        else if (body[j] === '}') fd--;
+                        j++;
+                    }
+                    classes[name].methods[fnName] = { params, body: body.slice(fStart, j - 1) };
+                }
+            }
+
+            if (!classes.main || !classes.main.methods.init) {
+                throw new Error('Compiler Error: Missing entry point `class main { fn init() { ... } }`.');
+            }
+
+            // Helper: evaluate expressions with env + borrow checking
+            function formatError(code, title, what, why, fix) {
+                return `error[${code}]: ${title}\n  What: ${what}\n  Why:  ${why}\n  Fix:  ${fix}`;
+            }
+
+            function evalExpr(expr, env) {
+                expr = expr.trim();
+                if (!expr) return undefined;
+
+                // String literal with "{expr}" interpolation
+                if (expr.startsWith('"') && expr.endsWith('"')) {
+                    const inner = expr.slice(1, -1);
+                    return inner.replace(/\{([^}]+)\}/g, (_, sub) => {
+                        const val = evalExpr(sub, env);
+                        return val === undefined ? '' : String(val);
+                    });
+                }
+
+                // Boolean / Number
+                if (expr === 'true') return true;
+                if (expr === 'false') return false;
+                if (/^-?\d+(\.\d+)?$/.test(expr)) return Number(expr);
+
+                // Borrow &var / &mut var
+                const borrowMatch = expr.match(/^&(mut\s+)?(\w+)$/);
+                if (borrowMatch) {
+                    const isMut = Boolean(borrowMatch[1]);
+                    const vName = borrowMatch[2];
+                    const binding = env.get(vName);
+                    if (!binding) throw new Error(`NameError: Undefined variable '${vName}'.`);
+                    if (binding.moved) {
+                        throw new Error(formatError('ZS001', 'Use after move',
+                            `'${vName}' was moved to '${binding.movedTo}'.`,
+                            `Cannot borrow a value whose ownership has been transferred.`,
+                            `Borrow '${binding.movedTo}' instead.`));
+                    }
+                    if (isMut && binding.mutBorrows > 0) {
+                        throw new Error(formatError('ZS003', 'Multiple mutable borrows',
+                            `Cannot take a second '&mut ${vName}' borrow.`,
+                            `Zsharp allows only one active mutable borrow at a time.`,
+                            `Wait until the first '&mut' borrow is done.`));
+                    }
+                    if (isMut) binding.mutBorrows++; else binding.immBorrows++;
+                    return { __borrow: true, target: vName, mut: isMut };
+                }
+
+                // new ClassName(args)
+                const newMatch = expr.match(/^new\s+(\w+)\s*\((.*)\)$/);
+                if (newMatch) {
+                    const clsName = newMatch[1];
+                    const cls = classes[clsName];
+                    if (!cls) throw new Error(`TypeError: Unknown class '${clsName}'.`);
+                    const args = splitArgs(newMatch[2]).map(a => evalExpr(a, env));
+                    const instance = { __class: clsName, fields: {} };
+                    if (cls.methods.init) {
+                        const subEnv = makeEnv(env);
+                        subEnv.set('self', { value: instance, mutable: true, isObj: true, moved: false, immBorrows: 0, mutBorrows: 0 });
+                        cls.methods.init.params.forEach((p, idx) => {
+                            if (p !== 'self') subEnv.set(p, { value: args[idx], mutable: true, isObj: isObjVal(args[idx]), moved: false, immBorrows: 0, mutBorrows: 0 });
+                        });
+                        execBlock(cls.methods.init.body, subEnv);
+                    }
+                    return instance;
+                }
+
+                // Field access: obj.field
+                const fieldMatch = expr.match(/^(\w+)\.(\w+)$/);
+                if (fieldMatch) {
+                    const objName = fieldMatch[1], fieldName = fieldMatch[2];
+                    const b = env.get(objName);
+                    if (!b) throw new Error(`NameError: Undefined variable '${objName}'.`);
+                    if (b.moved) {
+                        throw new Error(formatError('ZS001', 'Use after move',
+                            `'${objName}' was moved to '${b.movedTo}'.`,
+                            `Ownership of heap object '${objName}' transferred to '${b.movedTo}'.`,
+                            `Use '${b.movedTo}.${fieldName}' or borrow '&${objName}'.`));
+                    }
+                    if (b.value && b.value.fields) return b.value.fields[fieldName];
+                    return undefined;
+                }
+
+                // Variable lookup
+                if (/^\w+$/.test(expr)) {
+                    const b = env.get(expr);
+                    if (!b) throw new Error(`NameError: Undefined variable '${expr}'.`);
+                    if (b.moved) {
+                        throw new Error(formatError('ZS001', 'Use after move',
+                            `'${expr}' was moved to '${b.movedTo}'.`,
+                            `Heap instances move ownership on assignment.`,
+                            `Use '${b.movedTo}' instead.`));
+                    }
+                    return b.value;
+                }
+
+                // Simple binary arithmetic
+                const binMatch = expr.match(/^(.+?)\s*(\+|-|\*|\/)\s*(.+)$/);
+                if (binMatch) {
+                    const l = evalExpr(binMatch[1], env);
+                    const r = evalExpr(binMatch[3], env);
+                    switch (binMatch[2]) {
+                        case '+': return l + r;
+                        case '-': return l - r;
+                        case '*': return l * r;
+                        case '/': return l / r;
+                    }
+                }
+                return undefined;
+            }
+
+            function isObjVal(v) {
+                return v && typeof v === 'object' && v.__class;
+            }
+
+            function splitArgs(str) {
+                if (!str.trim()) return [];
+                const args = [];
+                let cur = '', depth = 0, inStr = false;
+                for (let i = 0; i < str.length; i++) {
+                    const ch = str[i];
+                    if (ch === '"' && str[i - 1] !== '\\') inStr = !inStr;
+                    if (!inStr) {
+                        if (ch === '(' || ch === '{') depth++;
+                        if (ch === ')' || ch === '}') depth--;
+                        if (ch === ',' && depth === 0) { args.push(cur.trim()); cur = ''; continue; }
+                    }
+                    cur += ch;
+                }
+                if (cur.trim()) args.push(cur.trim());
+                return args;
+            }
+
+            function makeEnv(parent = null) {
+                const map = new Map();
+                return {
+                    map,
+                    set(k, v) { map.set(k, v); },
+                    get(k) { return map.has(k) ? map.get(k) : (parent ? parent.get(k) : undefined); }
+                };
+            }
+
+            function execBlock(body, env) {
+                // Split statements respecting braces
+                const stmts = [];
+                let cur = '', depth = 0, inStr = false;
+                for (let i = 0; i < body.length; i++) {
+                    const ch = body[i];
+                    if (ch === '"' && body[i - 1] !== '\\') inStr = !inStr;
+                    if (!inStr) {
+                        if (ch === '{') depth++;
+                        if (ch === '}') {
+                            depth--;
+                            cur += ch;
+                            if (depth === 0) { stmts.push(cur.trim()); cur = ''; }
+                            continue;
+                        }
+                        if (ch === ';' && depth === 0) {
+                            if (cur.trim()) stmts.push(cur.trim());
+                            cur = '';
+                            continue;
+                        }
+                    }
+                    cur += ch;
+                }
+                if (cur.trim()) stmts.push(cur.trim());
+
+                for (const stmt of stmts) {
+                    if (!stmt) continue;
+
+                    // print(...)
+                    const printMatch = stmt.match(/^print\((.*)\)$/);
+                    if (printMatch) {
+                        const val = evalExpr(printMatch[1], env);
+                        output.push(val === undefined ? '' : String(val));
+                        continue;
+                    }
+
+                    // let / var declaration
+                    const declMatch = stmt.match(/^(let|var)\s+(\w+)\s*=\s*(.+)$/);
+                    if (declMatch) {
+                        const isMut = declMatch[1] === 'var';
+                        const name = declMatch[2];
+                        const rhs = declMatch[3].trim();
+                        const val = evalExpr(rhs, env);
+                        // Check move semantics for heap objects
+                        if (/^\w+$/.test(rhs)) {
+                            const src = env.get(rhs);
+                            if (src && src.isObj && !src.moved) {
+                                src.moved = true;
+                                src.movedTo = name;
+                            }
+                        }
+                        env.set(name, { value: val, mutable: isMut, isObj: isObjVal(val), moved: false, immBorrows: 0, mutBorrows: 0 });
+                        continue;
+                    }
+
+                    // field assignment: self.field = expr
+                    const fAssign = stmt.match(/^(\w+)\.(\w+)\s*=\s*(.+)$/);
+                    if (fAssign) {
+                        const objName = fAssign[1], fieldName = fAssign[2];
+                        const b = env.get(objName);
+                        if (!b) throw new Error(`NameError: Undefined variable '${objName}'.`);
+                        if (b.value && b.value.fields) {
+                            b.value.fields[fieldName] = evalExpr(fAssign[3], env);
+                        }
+                        continue;
+                    }
+
+                    // method call: obj.method(args)
+                    const mCall = stmt.match(/^(\w+)\.(\w+)\((.*)\)$/);
+                    if (mCall) {
+                        const objName = mCall[1], methodName = mCall[2];
+                        const b = env.get(objName);
+                        if (!b) throw new Error(`NameError: Undefined variable '${objName}'.`);
+                        if (b.moved) {
+                            throw new Error(formatError('ZS001', 'Use after move',
+                                `'${objName}' was moved to '${b.movedTo}'.`,
+                                `Cannot call method '${methodName}' on a moved value.`,
+                                `Call '${b.movedTo}.${methodName}()' instead.`));
+                        }
+                        const cls = classes[b.value.__class];
+                        if (cls && cls.methods[methodName]) {
+                            const args = splitArgs(mCall[3]).map(a => evalExpr(a, env));
+                            const subEnv = makeEnv(env);
+                            subEnv.set('self', b);
+                            cls.methods[methodName].params.forEach((p, idx) => {
+                                if (p !== 'self') subEnv.set(p, { value: args[idx], mutable: true, isObj: isObjVal(args[idx]), moved: false, immBorrows: 0, mutBorrows: 0 });
+                            });
+                            execBlock(cls.methods[methodName].body, subEnv);
+                        }
+                        continue;
+                    }
+
+                    // reassignment / compound assignment
+                    const assignMatch = stmt.match(/^(\w+)\s*(\+=|-=|\*=|\/=|=)\s*(.+)$/);
+                    if (assignMatch) {
+                        const name = assignMatch[1], op = assignMatch[2], rhs = assignMatch[3];
+                        const b = env.get(name);
+                        if (!b) throw new Error(`NameError: Undefined variable '${name}'.`);
+                        if (!b.mutable) {
+                            throw new Error(formatError('ZS005', 'Cannot mutate immutable binding',
+                                `Tried to reassign '${name}' with '${op}'.`,
+                                `'${name}' was declared with 'let' (immutable by default).`,
+                                `Change 'let ${name}' to 'var ${name}'.`));
+                        }
+                        if (b.immBorrows > 0) {
+                            throw new Error(formatError('ZS002', 'Mutate while borrowed',
+                                `Cannot mutate '${name}' while an immutable '&${name}' borrow is active.`,
+                                `Modifying borrowed data can invalidate references.`,
+                                `Finish using the '&${name}' borrow before mutating.`));
+                        }
+                        const rVal = evalExpr(rhs, env);
+                        if (op === '=') b.value = rVal;
+                        else if (op === '+=') b.value += rVal;
+                        else if (op === '-=') b.value -= rVal;
+                        else if (op === '*=') b.value *= rVal;
+                        else if (op === '/=') b.value /= rVal;
+                        continue;
+                    }
+
+                    // for i in start..end / start..=end { ... }
+                    const forMatch = stmt.match(/^for\s+(\w+)\s+in\s+(.+?)\.\.(=?)(.+?)\s*\{([\s\S]*)\}$/);
+                    if (forMatch) {
+                        const iterVar = forMatch[1];
+                        const start = Number(evalExpr(forMatch[2], env));
+                        const inclusive = forMatch[3] === '=';
+                        const end = Number(evalExpr(forMatch[4], env));
+                        const bodyTxt = forMatch[5];
+                        const limit = inclusive ? end : end - 1;
+                        for (let i = start; i <= limit; i++) {
+                            env.set(iterVar, { value: i, mutable: false, isObj: false, moved: false, immBorrows: 0, mutBorrows: 0 });
+                            execBlock(bodyTxt, env);
+                        }
+                        continue;
+                    }
+
+                    // match expr { val => stmt, _ => stmt }
+                    const matchStmt = stmt.match(/^match\s+(.+?)\s*\{([\s\S]*)\}$/);
+                    if (matchStmt) {
+                        const targetVal = evalExpr(matchStmt[1], env);
+                        const arms = matchStmt[2].split(',').map(s => s.trim()).filter(Boolean);
+                        for (const arm of arms) {
+                            const parts = arm.split('=>');
+                            if (parts.length !== 2) continue;
+                            const pat = parts[0].trim();
+                            const act = parts[1].trim();
+                            if (pat === '_' || evalExpr(pat, env) === targetVal) {
+                                execBlock(act, env);
+                                break;
+                            }
+                        }
+                        continue;
+                    }
+                }
+
+                // Track deterministic drops for owned heap objects in this scope
+                for (const [k, v] of env.map.entries()) {
+                    if (v.isObj && !v.moved && k !== 'self') {
+                        drops.push(`drop(${k})`);
+                    }
+                }
+            }
+
+            const rootEnv = makeEnv();
+            execBlock(classes.main.methods.init.body, rootEnv);
+
+            return { output, drops };
+        }
+
+        /* =========================================================
+         * PLAYGROUND EXECUTION ENTRYPOINT
+         * ========================================================= */
+        function runPlayground() {
+            const code = document.getElementById('code-editor').value;
+            const term = document.getElementById('terminal-output');
+            const badge = document.getElementById('output-badge');
+
+            if (currentMode === 'zml') {
+                try {
+                    const parsed = parseZML(code);
+                    term.className = 'code-editor flex-1 p-4 text-xs sm:text-sm overflow-auto whitespace-pre-wrap text-emerald-300 min-h-[220px] lg:min-h-0';
+                    term.textContent = JSON.stringify(parsed, null, 2);
+                    badge.className = 'px-2 py-0.5 rounded bg-emerald-900/50 border border-emerald-500/40 text-emerald-300';
+                    badge.textContent = 'Valid ZML';
+                } catch (err) {
+                    term.className = 'code-editor flex-1 p-4 text-xs sm:text-sm overflow-auto whitespace-pre-wrap text-red-400 min-h-[220px] lg:min-h-0';
+                    term.textContent = err.message;
+                    badge.className = 'px-2 py-0.5 rounded bg-red-900/50 border border-red-500/40 text-red-300';
+                    badge.textContent = 'ZML Error';
+                }
+            } else {
+                try {
+                    const res = runZsharp(code);
+                    const lines = res.output.slice();
+                    if (res.drops.length > 0) {
+                        lines.push('');
+                        lines.push(`[Memory Debug] Deterministic drops: ${res.drops.join(', ')}`);
+                    }
+                    term.className = 'code-editor flex-1 p-4 text-xs sm:text-sm overflow-auto whitespace-pre-wrap text-rose-100 min-h-[220px] lg:min-h-0';
+                    term.innerHTML = lines.map(l =>
+                        l.startsWith('[Memory Debug]')
+                            ? `<span class="text-rose-300/45">${escapeHtml(l)}</span>`
+                            : escapeHtml(l)
+                    ).join('\n') || '<span class="text-rose-300/50">(no output)</span>';
+                    badge.className = 'px-2 py-0.5 rounded bg-emerald-900/50 border border-emerald-500/40 text-emerald-300';
+                    badge.textContent = 'Exit 0';
+                } catch (err) {
+                    term.className = 'code-editor flex-1 p-4 text-xs sm:text-sm overflow-auto whitespace-pre-wrap text-red-400 min-h-[220px] lg:min-h-0';
+                    term.textContent = err.message;
+                    badge.className = 'px-2 py-0.5 rounded bg-red-900/50 border border-red-500/40 text-red-300';
+                    badge.textContent = 'Compiler Error';
+                }
+            }
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        // Ctrl+Enter shortcut in editor
+        document.getElementById('code-editor').addEventListener('keydown', function (e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                runPlayground();
+            }
+        });
+
+        // Initialize default preset on load
+        window.onload = function () {
+            document.getElementById('code-editor').value = PRESETS.zs_oop;
+            runPlayground();
+        };
+    </script>
+</body>
+</html>
