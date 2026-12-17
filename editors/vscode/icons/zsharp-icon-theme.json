@@ -1,0 +1,10 @@
+{
+  "iconDefinitions": {
+    "zsharp_file": {
+      "iconPath": "./zsharp-icon.svg"
+    }
+  },
+  "fileExtensions": {
+    "zs": "zsharp_file"
+  }
+}

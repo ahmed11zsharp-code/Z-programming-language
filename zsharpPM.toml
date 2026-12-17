@@ -1,0 +1,36 @@
+[package]
+name = "my_app"
+version = "0.1.0"
+edition = "2026"
+authors = ["Developer dev@example.com"]
+description = "A high-performance Zsharp native application"
+entry = "src/main.zs"
+
+[compiler]
+
+Target CPU architecture ("native", "x86_64-linux", "aarch64-macos", "x86_64-windows")
+
+target = "native"
+
+Borrow-checker diagnostic verbosity ("concise", "standard", "detailed")
+
+borrow_explain = "detailed"
+
+Optimization level for release builds (0 = none, 3 = maximum speed, "s" = binary size)
+
+opt_level = 3
+
+[dependencies]
+
+Fetched from the central Zsharp Registry
+
+net_http = "2.4.1"
+json_parser = { version = "1.1.0", features = ["simd"] }
+
+Local workspace or Git dependency
+
+crypto_core = { git = "https://github.com", tag = "v0.9.0" }
+shared_models = { path = "../shared_models" }
+
+[dev-dependencies]
+ztest_mock = "0.4.2"

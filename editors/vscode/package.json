@@ -1,0 +1,67 @@
+{
+  "name": "zsharp-language",
+  "displayName": "Zsharp (.zs) Language Support & Runner",
+  "description": "Syntax highlighting, live borrow-checker diagnostics, and bundled runner for Zsharp (.zs)",
+  "version": "0.2.0",
+  "publisher": "ahmed11zsharp-code",
+  "license": "MIT",
+  "icon": "icons/logo.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com"
+  },
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "activationEvents": [
+    "onLanguage:zsharp"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "zsharp",
+        "aliases": ["Zsharp", "zsharp"],
+        "extensions": [".zs"],
+        "icon": {
+          "light": "./icons/zsharp-icon.svg",
+          "dark": "./icons/zsharp-icon.svg"
+        },
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "zsharp",
+        "scopeName": "source.zsharp",
+        "path": "./syntaxes/zsharp.tmLanguage.json"
+      }
+    ],
+    "iconThemes": [
+      {
+        "id": "zsharp-icons",
+        "label": "Zsharp File Icons",
+        "path": "./icons/zsharp-icon-theme.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "zsharp.runFile",
+        "title": "Zsharp: Run Current File",
+        "icon": "$(play)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "zsharp.runFile",
+          "when": "resourceLangId == zsharp",
+          "group": "navigation"
+        }
+      ]
+    }
+  }
+}
