@@ -1,3 +1,5 @@
+<img width="1200" height="896" alt="zsharp-icon" src="https://github.com/user-attachments/assets/94b1e5aa-7832-4d0c-9fe1-efd11907b5ef" />
+
 # Zsharp (`.zs`) Programming Language
 
 Zsharp is an experimental, statically typed, object-oriented programming language designed around memory safety and clear compiler diagnostics. It pairs a clean class-based syntax with a borrow checker (`ZS001`–`ZS006`) that explains ownership and lifetime errors in plain English.
